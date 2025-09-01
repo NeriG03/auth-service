@@ -15,7 +15,7 @@ import { DataSource } from 'typeorm';
         password: configService.get('DB_PASSWORD'),
         database: configService.get('DB_NAME'),
         entities: [User],
-        synchronize: true,
+        synchronize: true, //Cambiar a false y configurar migraciones en produccion
       }),
       inject: [ConfigService],
     }),

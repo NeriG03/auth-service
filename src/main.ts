@@ -2,8 +2,8 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { MicroserviceOptions, Transport } from '@nestjs/microservices';
 import { Logger, ValidationPipe } from '@nestjs/common';
-import { GlobalExceptionFilter } from './common/interceptors/global-exception.filter';
-import { LoggerInterceptor } from './common/filters/logger.interceptor';
+import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
+import { LoggerInterceptor } from './common/interceptors/logger.interceptor';
 
 async function bootstrap() {
   const logger = new Logger('Auth Microservice');
@@ -29,6 +29,6 @@ async function bootstrap() {
   app.useGlobalInterceptors(new LoggerInterceptor());
 
   await app.listen();
-  logger.log('Microservicio iniciado en el puerto 4000');
+  logger.log('Microservicio Auth iniciado');
 }
 bootstrap();

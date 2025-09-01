@@ -1,0 +1,47 @@
+sequenceDiagram
+    participant C as Cliente (Frontend)
+    participant API as API REST (Gateway/BFF)
+    participant AUTH as Auth Microservice
+    participant DB as Database
+
+    Note over C,DB: REGISTRO DE USUARIO
+    C->>API: POST /auth/register<br/>{email, phone, password}
+    API->>AUTH: auth.register<br/>{email, phone, password}
+    AUTH->>DB: Crear usuario + hash password
+    AUTH->>AUTH: Generar access + refresh tokens
+    AUTH-->>API: {access_token, refresh_token, user}
+    API->>API: Guardar refresh_token en cookie segura
+    API-->>C: Set-Cookie + {access_token, user}
+
+    Note over C,DB: LOGIN
+    C->>API: POST /auth/login<br/>{email/phone, password}
+    API->>AUTH: auth.login<br/>{email/phone, password}
+    AUTH->>DB: Validar credenciales
+    AUTH->>AUTH: Generar tokens
+    AUTH-->>API: {access_token, refresh_token, user}
+    API->>API: Guardar refresh_token en cookie
+    API-->>C: Set-Cookie + {access_token, user}
+
+    Note over C,DB: RENOVAR TOKEN
+    C->>API: POST /auth/refresh<br/>(cookie automática)
+    API->>API: Extraer refresh_token de cookie
+    API->>AUTH: auth.refresh-token<br/>{refresh_token}
+    AUTH->>DB: Validar refresh token
+    AUTH-->>API: {access_token}
+    API-->>C: {access_token}
+
+    Note over C,DB: LOGOUT
+    C->>API: POST /auth/logout
+    API->>API: Extraer refresh_token de cookie
+    API->>AUTH: auth.logout<br/>{refresh_token}
+    AUTH->>DB: Invalidar refresh token
+    AUTH-->>API: {success: true}
+    API->>API: Limpiar cookie
+    API-->>C: Cookie limpia + success
+
+    Note over C,DB: PETICIÓN PROTEGIDA
+    C->>API: GET /protected<br/>Authorization: Bearer token
+    API->>AUTH: auth.validate-user<br/>{userId}
+    AUTH->>DB: Verificar usuario activo
+    AUTH-->>API: {user} o error
+    API-->>C: Respuesta protegida
